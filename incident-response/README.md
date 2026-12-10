@@ -1,7 +1,13 @@
-# TheHive and incident response
-TheHive supports alert triage, cases, observables, tasks and investigation tracking. A case should record affected assets, timeline, severity, evidence, analyst decisions and response authorization. Integrations with enrichment services require authenticated APIs and careful handling of sensitive observables.
+# TheHive: incident investigation and case management
 
-## Response workflow
-Validate the alert against raw evidence; determine scope and business impact; preserve relevant logs; obtain authorization for containment; eradicate the cause; restore service; verify recovery; record lessons learned. Keep an audit trail and distinguish observed facts from hypotheses. Avoid automated containment solely on an unverified indicator.
+An alert is a detection output; a case is an accountable investigation. TheHive supports case tasks, observables and evidence references. A production integration should authenticate to the installed API version, deduplicate alerts using stable source references, restrict case access and respect evidence retention. The offline pipeline produces a case candidate, not an actual TheHive API request.
 
-MITRE ATT&CK can classify observed behavior. Repeated failed authentication may warrant investigation of T1110 (Brute Force), but a failed login alone is insufficient. An interactive shell may relate to T1059.004 (Unix Shell) depending on context. These mappings are analytical hypotheses, not confirmed attacks.
+## Investigation workflow
+
+1. Validate source telemetry and clock accuracy; identify affected host, account and time window.
+2. Review failed authentication followed by success, logon type, authorized maintenance and asset ownership. An IP match alone does not establish attacker identity.
+3. Preserve original event references, record confidence and document alternative explanations. Map repeated authentication attempts to MITRE ATT&CK T1110 only as a hypothesis until context supports it.
+4. Escalate according to severity and asset criticality. Account disablement, network isolation and credential rotation require authorized approval and impact assessment.
+5. Verify recovery, monitor recurrence, document lessons and tune detection logic without suppressing unrelated activity.
+
+Case records should include owner, severity, status, timeline, observables, evidence references, decisions and approval history. Do not copy passwords, tokens or private packet payloads into public documentation.

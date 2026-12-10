@@ -4,3 +4,9 @@ __pycache__/
 *.pcap
 *.pcapng
 *.log
+__pycache__/
+*.pyc
+.env
+*.pcap
+*.pcapng
+*.log

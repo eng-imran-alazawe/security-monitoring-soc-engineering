@@ -1,11 +1,21 @@
-# Security Onion
-Security Onion integrates network security monitoring, alert investigation and search. A sensor consumes mirrored traffic; Suricata produces signature alerts and Zeek generates protocol metadata. Depending on deployment architecture, management and search services can run separately from sensors.
+# Security Onion: network visibility and investigation
 
-## Engineering workflow
-1. Plan monitored links, management addressing, sensor capacity and retention.
-2. Configure a dedicated capture interface and a separate management interface according to the installed release.
-3. Verify that traffic is mirrored in both directions and that capture counters are increasing.
-4. Investigate an alert using source/destination, time, protocol metadata and available packet evidence.
-5. Document the disposition and tune noisy rules without hiding unrelated detections.
+Security Onion integrates network monitoring and investigation capabilities. Suricata produces signature alerts, Zeek generates protocol metadata, and packet capture provides deeper evidence where configured. Select standalone or distributed architecture based on throughput and retention. Use the supported installation and configuration workflow for the installed release rather than editing managed service files directly.
 
-On an authorized Linux sensor, `ip -br link` lists interfaces and their state; `ip -s link` shows counters including drops. `sudo tcpdump -ni eth1 -c 20` captures a bounded sample without DNS resolution; replace eth1 with the capture interface. Packet capture may contain private data and must not be published unredacted. Security Onion installation and sensor throughput have not been independently tested in this repository.
+## Sensor acceptance procedure
+
+Connect a management NIC to the restricted management network and a dedicated capture NIC to a bidirectional SPAN or TAP. Check that the switch mirror includes both ingress and egress; oversubscribed mirrors can lose packets. VLAN tags may be stripped by mirror configuration or NIC offload. Verify that the monitored flow appears before tuning detection rules.
+
+```bash
+ip -br link
+ip -s link show dev eth1
+sudo tcpdump -ni eth1 -c 20 'host 192.0.2.10'
+```
+
+`ip -br link` lists interface state in brief format. `ip -s link` exposes counters; compare deltas during a controlled flow. tcpdump uses `-n` to avoid name resolution, `-i` to select the interface and `-c` to bound capture. Substitute the actual capture interface and authorized test address. These commands do not configure Security Onion.
+
+## Investigation
+
+Start with alert timestamp, signature, sensor, source and destination. Pivot to Zeek connection records using the five-tuple and time; check duration, bytes, connection state and direction. Review DNS and TLS metadata if available. Retrieve only the relevant packet interval under access control. A missing payload can result from encryption, capture truncation or packet loss. Record the evidence reference, confidence and disposition; do not export raw private traffic to GitHub.
+
+If alerts disappear, check mirror configuration, interface counters, sensor health, rule loading and ingestion delay in that order. Live Security Onion installation and throughput remain unverified here.

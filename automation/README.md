@@ -1,6 +1,10 @@
-# Offline detection engineering
-Run `python automation/triage.py automation/events.json` from the repository root. The script parses synthetic JSON authentication events, sorts them by timestamp and groups failed events by source IP and account. A deque retains only events inside a five-minute sliding window. The default threshold is three failures; an alert is emitted when the count crosses that threshold. Successful events are ignored, not treated as proof of safety.
+# Detection engineering and offline automation
 
-Sorting costs O(n log n); window processing is O(n) amortized. Memory depends on active groups and retained events. Production implementations require schema validation, bounded state, event deduplication, late-event handling, suppression, secure storage and alert delivery. This is an offline demonstration, not a production SIEM or automatic blocking system.
+`pipeline.py` validates event identities, IP addresses and timezone-aware timestamps, rejects conflicting duplicates, sorts events and groups authentication failures by host, account and source IP. A deque removes failures older than the configured window. It emits a threshold finding and a separate success-after-failures finding, enriches each with time-valid indicators and retains evidence IDs. It never blocks an address or modifies an account.
 
-Run `python -m unittest discover -s tests -v` to validate threshold crossing, expiration and account separation.
+```bash
+python automation/pipeline.py scenarios/events.json scenarios/indicators.json
+python -m unittest discover -s tests -v
+```
+
+Sorting is O(n log n); deque processing is amortized O(n), excluding output and indicator matching. The batch implementation retains all unique events in memory. A production streaming implementation needs bounded group state, durable deduplication, event-time watermarks, late-event handling, suppression, secure delivery and monitoring. Exact IP matching is intentionally narrower than CIDR or domain matching. Thresholds must be tuned against local baselines; shared NAT addresses and legitimate password mistakes can cause false positives.

@@ -1,6 +1,15 @@
-# Suricata and Zeek
-Suricata evaluates traffic against signatures and protocol-aware rules, producing structured EVE JSON events. In passive IDS mode it alerts rather than blocking. Inline IPS requires a deliberately designed traffic path and availability safeguards. Zeek produces connection, DNS, HTTP and TLS metadata for behavioral investigation; encrypted payload visibility is limited.
+# Suricata and Zeek: complementary network detection
 
-The included Suricata rule detects ICMP echo requests within an authorized test environment. It demonstrates rule action, protocol, address scope, direction, message, type and signature ID. ICMP echo alone is not evidence of an attack. Use a local rule ID and check for collisions.
+Suricata evaluates protocol-aware signatures against traffic; Zeek records structured observations of connections and application protocols. IDS alerts on observed traffic; IPS requires an inline deployment and explicit enforcement policy. A passive sensor cannot block traffic. TLS encryption limits payload visibility without authorized decryption.
 
-`suricata -T -c /etc/suricata/suricata.yaml` checks configuration and loaded rules; include the local rule file in the configuration first. `zeek -r authorized-test.pcap` analyzes an offline capture and writes logs in the working directory. Inspect conn.log for connection state and byte counts, dns.log for queries and responses. Do not publish private captures. Neither engine was executed for this reference repository.
+The reference signature detects ICMP echo requests directed at a dedicated documentation address. It is a sensor visibility test, not a malicious-traffic verdict.
+
+```text
+alert icmp any any -> 192.0.2.20 any (msg:"SOC reference ICMP visibility"; itype:8; sid:1000001; rev:1;)
+```
+
+`alert` records a match; the arrow defines direction; `itype:8` selects echo requests; `sid` uniquely identifies the local signature and `rev` tracks changes. Validate the rule against the installed Suricata version with its configuration test mode before loading it. On a standalone authorized test system, `suricata -T -c /etc/suricata/suricata.yaml` checks configuration and loaded rules. Managed Security Onion deployments require their supported rule-management workflow.
+
+Zeek `conn.log` records connection UID, originator/responder addresses and ports, protocol, service, duration, bytes and state. Use the UID to pivot to related protocol logs. A connection state such as S0 can indicate unanswered attempts but also packet loss or asymmetric visibility. Correlate timestamps and five-tuples with Suricata EVE JSON; their identifiers are not necessarily interchangeable.
+
+Validate with a controlled authorized flow and check both alert and metadata. No live signature test or packet replay is claimed.

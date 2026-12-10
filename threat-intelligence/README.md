@@ -1,4 +1,7 @@
-# MISP threat intelligence
-MISP organizes intelligence into events and attributes such as IP addresses, domains and file hashes. Tags, confidence, distribution restrictions and sightings provide context. Indicators may expire or be shared by legitimate services; a match is an investigative lead rather than proof of compromise.
+# MISP: indicator lifecycle and enrichment
 
-Ingest approved feeds, normalize indicators, deduplicate, record provenance and expiration, and restrict sharing according to classification. Correlate indicators against DNS, connection and endpoint telemetry. Validate context before blocking. The sample indicator uses a reserved documentation IP address and is not real threat intelligence. API keys belong in a secret store, never in Git.
+MISP organizes intelligence into events and typed attributes with provenance, distribution controls and tags. An indicator match is context, not proof of compromise. IP addresses can be shared, reassigned or associated with legitimate infrastructure. Evaluate source reliability, confidence, age and local sightings before escalation.
+
+The offline indicator dataset uses documentation-only IP addresses, confidence and expiration. A production adapter would retrieve authorized MISP attributes using an authenticated API, honor sharing restrictions, normalize types, preserve attribute UUIDs and exclude expired or revoked indicators. Never publish restricted intelligence or API keys. The local pipeline performs exact IP matching and checks expiration at event time; it does not contact MISP or block traffic.
+
+For analyst triage, retain the matched attribute, source, confidence, validity period and observed event reference. Reassess stale indicators and record false positives. Automated containment based solely on a low-confidence match is inappropriate.
