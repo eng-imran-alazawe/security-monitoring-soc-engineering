@@ -1,0 +1,3 @@
+event.category: authentication and event.outcome: failure
+source.ip: "192.0.2.10" and event.kind: alert
+process.name: bash and event.category: process

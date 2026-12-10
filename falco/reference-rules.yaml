@@ -1,0 +1,6 @@
+- rule: Reference container outbound connection
+  desc: Observe successful IPv4 connection calls from containers in a test environment
+  condition: evt.type = connect and evt.dir = < and evt.rawres = 0 and container.id != host and fd.type = ipv4
+  output: "Container connection (container=%container.id process=%proc.name connection=%fd.name)"
+  priority: WARNING
+  source: syscall

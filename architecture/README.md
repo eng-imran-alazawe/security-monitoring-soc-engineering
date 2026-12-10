@@ -1,0 +1,6 @@
+# SOC architecture and data lifecycle
+A SOC combines people, processes and telemetry. Sensors observe traffic, endpoint agents collect host events, and runtime sensors observe container activity. Collectors authenticate sources, buffer events and forward them over protected channels. A SIEM normalizes fields, indexes events and applies correlation logic. An XDR platform additionally integrates detection and response across multiple security domains.
+
+Separate management, sensor and monitored networks. A passive sensor receives mirrored traffic from a SPAN port or TAP; it does not automatically block traffic. Preserve source timestamps and synchronize clocks with NTP. Track ingestion delays, dropped packets, agent health, storage usage and detection coverage. Encrypt transport, restrict analyst permissions and define retention based on operational and privacy requirements.
+
+Use UTC, stable host identifiers, source and destination IP addresses, event categories, rule IDs and severity. Preserve raw evidence separately from normalized events. Correlate by time, asset and identity rather than assuming two matching IP addresses identify the same actor. NAT, proxies and shared endpoints can obscure attribution.
